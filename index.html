@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="螺栓、钢丝螺套与铸铝母材连接的预紧、拉脱、承压、残余夹紧和防滑校核工具。"
+    />
+    <meta name="theme-color" content="#0f2741" />
+    <title>BoltCheck · 螺栓连接校核</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="BoltCheck 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span>
+          <strong>BoltCheck</strong>
+          <small>FASTENER JOINT VERIFICATION</small>
+        </span>
+      </a>
+      <nav class="top-actions" aria-label="计算操作">
+        <span class="local-badge">本地计算 · 数据不上传</span>
+        <button class="button ghost compact" id="themeButton" type="button" aria-label="切换明暗主题">◐</button>
+        <button class="button ghost" id="exportButton" type="button">导出数据</button>
+        <button class="button ghost" id="printButton" type="button">打印报告</button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">BOLT · INSERT · BASE MATERIAL</span>
+          <h1>把螺栓连接的<br /><em>风险边界</em>算清楚</h1>
+          <p>
+            面向高强度单螺栓连接的装配预紧、工作载荷、刚度分配、动态应力幅、
+            残余夹紧、横向防滑、螺纹拉脱与支承面承压校核。
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#calculator">开始校核</a>
+            <button class="button secondary" id="loadExampleButton" type="button">载入示例参数</button>
+          </div>
+          <div class="hero-meta">
+            <span>VDI 2230 计算框架</span>
+            <span>ISO 898-1 等级数据</span>
+            <span>装配散差与扭矩窗口</span>
+          </div>
+        </div>
+
+        <div class="hero-visual panel" aria-label="螺栓连接受力示意图">
+          <div class="visual-head">
+            <span>连接剖面 / 受力路径</span>
+            <strong id="heroStatus">正在计算</strong>
+          </div>
+          <svg class="joint-svg" viewBox="0 0 680 390" role="img" aria-label="螺栓、垫片、被连接件与钢丝螺套示意">
+            <defs>
+              <linearGradient id="steel" x1="0" x2="1">
+                <stop offset="0" stop-color="#a9bed1" />
+                <stop offset="0.5" stop-color="#edf5fa" />
+                <stop offset="1" stop-color="#7892aa" />
+              </linearGradient>
+              <linearGradient id="aluminum" x1="0" x2="1">
+                <stop offset="0" stop-color="#243d56" />
+                <stop offset="0.52" stop-color="#365b76" />
+                <stop offset="1" stop-color="#1d3349" />
+              </linearGradient>
+              <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#7594aa" stroke-width="2" opacity=".32" />
+              </pattern>
+              <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#ff715b" />
+              </marker>
+              <marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#23c9b8" />
+              </marker>
+            </defs>
+            <rect x="78" y="84" width="524" height="96" rx="6" fill="url(#hatch)" stroke="#7594aa" />
+            <rect x="78" y="184" width="524" height="146" rx="6" fill="url(#aluminum)" stroke="#4f738d" />
+            <rect x="244" y="57" width="192" height="30" rx="6" fill="url(#steel)" />
+            <rect x="270" y="85" width="140" height="14" rx="4" fill="#8399aa" />
+            <rect x="312" y="88" width="56" height="237" rx="10" fill="url(#steel)" />
+            <g id="insertDrawing">
+              <path d="M300 206 Q340 192 380 206 Q340 220 300 206Z" fill="none" stroke="#ffb657" stroke-width="4" />
+              <path d="M300 228 Q340 214 380 228 Q340 242 300 228Z" fill="none" stroke="#ffb657" stroke-width="4" />
+              <path d="M300 250 Q340 236 380 250 Q340 264 300 250Z" fill="none" stroke="#ffb657" stroke-width="4" />
+              <path d="M300 272 Q340 258 380 272 Q340 286 300 272Z" fill="none" stroke="#ffb657" stroke-width="4" />
+              <path d="M300 294 Q340 280 380 294 Q340 308 300 294Z" fill="none" stroke="#ffb657" stroke-width="4" />
+            </g>
+            <line x1="214" y1="92" x2="214" y2="42" stroke="#ff715b" stroke-width="3" marker-end="url(#arrowRed)" />
+            <line x1="466" y1="92" x2="466" y2="42" stroke="#ff715b" stroke-width="3" marker-end="url(#arrowRed)" />
+            <text x="490" y="46" class="svg-label force">Fa</text>
+            <line x1="113" y1="132" x2="53" y2="132" stroke="#23c9b8" stroke-width="3" marker-end="url(#arrowTeal)" />
+            <text x="88" y="120" class="svg-label force">Fq</text>
+            <line x1="286" y1="354" x2="394" y2="354" stroke="#8aa7bb" stroke-width="1.5" />
+            <line x1="286" y1="344" x2="286" y2="364" stroke="#8aa7bb" />
+            <line x1="394" y1="344" x2="394" y2="364" stroke="#8aa7bb" />
+            <text x="340" y="380" text-anchor="middle" class="svg-label" id="diagramDiameter">d = 12.0 mm</text>
+            <text x="92" y="112" class="svg-label">被连接件</text>
+            <text x="92" y="214" class="svg-label">铸铝母材</text>
+            <text x="432" y="260" class="svg-label insert-label">钢丝螺套</text>
+            <text x="432" y="283" class="svg-value" id="diagramEngagement">Le = 24.0 mm</text>
+          </svg>
+          <div class="visual-legend">
+            <span><i class="dot red"></i>轴向/横向外载</span>
+            <span><i class="dot amber"></i>螺套与母材剪切面</span>
+            <span><i class="dot teal"></i>夹紧与摩擦能力</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="calculator" id="calculator">
+        <aside class="input-panel panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">INPUTS</span>
+              <h2>工况输入</h2>
+            </div>
+            <button class="text-button" id="resetButton" type="button">恢复默认</button>
+          </div>
+
+          <div class="segment-control" role="group" aria-label="螺纹连接形式">
+            <button type="button" data-thread-mode="insert" class="active">钢丝螺套</button>
+            <button type="button" data-thread-mode="direct">直接攻牙</button>
+          </div>
+
+          <form id="inputForm" novalidate>
+            <details open>
+              <summary><span>01</span>螺栓与几何</summary>
+              <div class="field-grid">
+                <label><span>公称直径 d</span><div><input data-input id="d" type="number" step="0.1" /><b>mm</b></div></label>
+                <label><span>螺距 p</span><div><input data-input id="p" type="number" step="0.01" /><b>mm</b></div></label>
+                <label><span>性能等级</span><div><select data-input id="grade"><option>8.8</option><option>10.9</option><option>12.9</option></select><b>—</b></div></label>
+                <label><span>弹性模量 Eb</span><div><input data-input id="elasticModulus" type="number" step="1000" /><b>MPa</b></div></label>
+                <label><span>光杆受拉长度 Ls</span><div><input data-input id="shankLength" type="number" step="0.1" /><b>mm</b></div></label>
+                <label><span>螺纹受拉长度 Lt</span><div><input data-input id="threadLength" type="number" step="0.1" /><b>mm</b></div></label>
+                <label><span>光杆直径 d0</span><div><input data-input id="shankDiameter" type="number" step="0.1" /><b>mm</b></div></label>
+                <label><span>被连接件刚度 Cm</span><div><input data-input id="memberStiffness" type="number" step="1000" /><b>N/mm</b></div></label>
+                <label><span>载荷引入系数 n</span><div><input data-input id="loadIntroductionFactor" type="number" min="0" max="1" step="0.05" /><b>—</b></div></label>
+              </div>
+            </details>
+
+            <details open>
+              <summary><span>02</span>装配与载荷</summary>
+              <div class="field-grid">
+                <label class="featured"><span>拧紧力矩 T</span><div><input data-input id="torque" type="number" step="1" /><b>N·m</b></div></label>
+                <label><span>螺纹摩擦下限 μG,min</span><div><input data-input id="threadFrictionMin" type="number" step="0.01" /><b>—</b></div></label>
+                <label><span>螺纹摩擦上限 μG,max</span><div><input data-input id="threadFrictionMax" type="number" step="0.01" /><b>—</b></div></label>
+                <label><span>支承摩擦下限 μK,min</span><div><input data-input id="bearingFrictionMin" type="number" step="0.01" /><b>—</b></div></label>
+                <label><span>支承摩擦上限 μK,max</span><div><input data-input id="bearingFrictionMax" type="number" step="0.01" /><b>—</b></div></label>
+                <label><span>最小轴向载荷 Fa,min</span><div><input data-input id="axialLoadMin" type="number" step="100" /><b>N</b></div></label>
+                <label><span>最大轴向载荷 Fa,max</span><div><input data-input id="axialLoadMax" type="number" step="100" /><b>N</b></div></label>
+                <label><span>横向载荷 Fq / 每颗</span><div><input data-input id="transverseLoad" type="number" step="100" /><b>N</b></div></label>
+                <label><span>接触面摩擦系数 μ</span><div><input data-input id="frictionCoefficient" type="number" step="0.01" /><b>—</b></div></label>
+                <label><span>嵌入/松弛损失 Fz</span><div><input data-input id="embedmentLoss" type="number" step="100" /><b>N</b></div></label>
+                <label><span>最小残余夹紧需求</span><div><input data-input id="requiredClamp" type="number" step="100" /><b>N</b></div></label>
+                <label><span>疲劳许用应力幅 σA</span><div><input data-input id="fatigueAllowableAmplitude" type="number" step="1" /><b>MPa</b></div></label>
+              </div>
+            </details>
+
+            <details>
+              <summary><span>03</span>母材、螺套与支承</summary>
+              <div class="field-grid">
+                <label><span>有效啮合长度 Le/d</span><div><input data-input id="engagementRatio" type="number" step="0.1" /><b>D</b></div></label>
+                <label><span>母材抗剪强度 τu</span><div><input data-input id="materialShearStrength" type="number" step="1" /><b>MPa</b></div></label>
+                <label><span>剪切安全系数</span><div><input data-input id="materialShearSafety" type="number" step="0.1" /><b>—</b></div></label>
+                <label><span>母材抗拉强度</span><div><input data-input id="materialTensileStrength" type="number" step="1" /><b>MPa</b></div></label>
+                <label><span>母材屈服强度</span><div><input data-input id="materialYieldStrength" type="number" step="1" /><b>MPa</b></div></label>
+                <label><span>支承外径 dw</span><div><input data-input id="bearingOuterDiameter" type="number" step="0.1" /><b>mm</b></div></label>
+                <label><span>支承内径 Dh</span><div><input data-input id="bearingInnerDiameter" type="number" step="0.1" /><b>mm</b></div></label>
+                <label><span>许用压应力</span><div><input data-input id="allowableBearingStress" type="number" step="1" /><b>MPa</b></div></label>
+              </div>
+            </details>
+
+            <details>
+              <summary><span>04</span>温度与判定边界</summary>
+              <div class="field-grid">
+                <label><span>螺栓膨胀系数</span><div><input data-input id="boltExpansion" type="number" step="0.000001" /><b>1/K</b></div></label>
+                <label><span>母材膨胀系数</span><div><input data-input id="memberExpansion" type="number" step="0.000001" /><b>1/K</b></div></label>
+                <label><span>温度变化 ΔT</span><div><input data-input id="temperatureChange" type="number" step="1" /><b>K</b></div></label>
+                <label><span>热作用有效长度</span><div><input data-input id="thermalGripLength" type="number" step="0.1" /><b>mm</b></div></label>
+                <label><span>目标预紧 / Fp</span><div><input data-input id="recommendedPreloadRatio" type="number" step="0.05" /><b>—</b></div></label>
+                <label><span>装配等效应力限值 / Rp</span><div><input data-input id="assemblyUtilizationLimit" type="number" step="0.05" /><b>—</b></div></label>
+                <label><span>工作螺栓力限值 / Fp</span><div><input data-input id="serviceUtilizationLimit" type="number" step="0.05" /><b>—</b></div></label>
+              </div>
+            </details>
+          </form>
+
+          <div class="input-footer">
+            <p>修改任一输入后自动重算。多螺栓连接应先确定最危险单颗螺栓载荷。</p>
+            <label class="import-data button secondary">
+              导入数据
+              <input id="importInput" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </aside>
+
+        <div class="results-column" aria-live="polite">
+          <section class="status-banner panel" id="statusBanner">
+            <div class="status-icon"><span></span></div>
+            <div>
+              <span class="eyebrow">CALCULATION STATUS</span>
+              <h2 id="overallStatus">正在计算</h2>
+              <p id="overallSummary">—</p>
+            </div>
+            <div class="status-torque">
+              <span>当前扭矩</span>
+              <strong><b id="currentTorque">—</b> N·m</strong>
+            </div>
+          </section>
+
+          <section class="metric-grid" id="metricGrid">
+            <article class="metric-card panel" data-metric="bolt">
+              <div class="metric-head"><span>螺栓本体</span><i></i></div>
+              <strong><b id="boltUtilization">—</b><small>%</small></strong>
+              <div class="meter"><span id="boltMeter"></span></div>
+              <p id="boltMetricNote">保证载荷利用率</p>
+            </article>
+            <article class="metric-card panel" data-metric="pullout">
+              <div class="metric-head"><span>母材拉脱</span><i></i></div>
+              <strong><b id="pulloutUtilization">—</b><small>%</small></strong>
+              <div class="meter"><span id="pulloutMeter"></span></div>
+              <p id="pulloutMetricNote">螺套 / 母材许用利用率</p>
+            </article>
+            <article class="metric-card panel" data-metric="bearing">
+              <div class="metric-head"><span>支承面承压</span><i></i></div>
+              <strong><b id="bearingUtilization">—</b><small>%</small></strong>
+              <div class="meter"><span id="bearingMeter"></span></div>
+              <p id="bearingMetricNote">许用压应力利用率</p>
+            </article>
+            <article class="metric-card panel" data-metric="clamp">
+              <div class="metric-head"><span>残余夹紧力</span><i></i></div>
+              <strong><b id="residualClamp">—</b><small> N</small></strong>
+              <div class="meter bipolar"><span id="clampMeter"></span></div>
+              <p id="clampMetricNote">最低工况夹紧余量</p>
+            </article>
+          </section>
+
+          <section class="analysis-grid">
+            <article class="panel chart-card">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">TORQUE ENVELOPE</span>
+                  <h2>扭矩—利用率曲线</h2>
+                </div>
+                <div class="legend">
+                  <span><i class="line teal"></i>螺栓</span>
+                  <span><i class="line amber"></i>拉脱</span>
+                  <span><i class="line red"></i>承压</span>
+                </div>
+              </div>
+              <div class="chart-wrap" id="torqueChart"></div>
+              <div class="torque-window" id="torqueWindow">
+                <span>可行扭矩窗口</span>
+                <strong id="torqueWindowValue">—</strong>
+                <small id="torqueWindowNote">同时满足本工具全部判据</small>
+              </div>
+            </article>
+
+            <article class="panel checks-card">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">CHECK MATRIX</span>
+                  <h2>结论摘要</h2>
+                </div>
+              </div>
+              <div class="check-list" id="checkList"></div>
+            </article>
+          </section>
+
+          <section class="panel recommendation-card">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">ENGINEERING ACTIONS</span>
+                <h2>处理建议</h2>
+              </div>
+              <span class="formula-badge">基于当前输入自动生成</span>
+            </div>
+            <ol id="recommendationList"></ol>
+          </section>
+
+          <section class="panel grade-card">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">PROPERTY CLASS COMPARISON</span>
+                <h2>螺栓等级对比</h2>
+              </div>
+              <p>同一螺纹与摩擦范围，按输入的目标预紧比例计算</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>等级</th>
+                    <th>目标预紧</th>
+                    <th>推荐扭矩</th>
+                    <th>占母材许用</th>
+                    <th>当前工况螺栓利用率</th>
+                    <th>建议</th>
+                  </tr>
+                </thead>
+                <tbody id="gradeTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel detail-card">
+            <details>
+              <summary>
+                <span><b>详细计算</b><small>展开查看公式、结果与单位</small></span>
+                <i>＋</i>
+              </summary>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>模块</th><th>计算项</th><th>公式 / 来源</th><th>结果</th><th>单位</th></tr>
+                  </thead>
+                  <tbody id="detailTableBody"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+        </div>
+      </section>
+
+      <section class="method-section">
+        <article>
+          <span class="eyebrow">MODEL SCOPE</span>
+          <h2>模型说明</h2>
+        </article>
+        <div class="method-grid">
+          <div><b>01</b><h3>装配预紧</h3><p>按螺纹摩擦、支承摩擦和几何力臂计算预紧上下限及装配等效应力。</p></div>
+          <div><b>02</b><h3>载荷分配</h3><p>外载按基础刚度比与载荷引入系数分配，并校核最小夹紧力。</p></div>
+          <div><b>03</b><h3>工作与疲劳</h3><p>分别校核最大工作螺栓力和轴向载荷范围产生的螺栓应力幅。</p></div>
+          <div><b>04</b><h3>适用边界</h3><p>这是 VDI 2230 导向的简化工具，不替代完整标准计算、供应商数据、FEM 与试验。</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>BoltCheck · 静态工程计算工具</span>
+      <span>请由具备资质的工程人员审核输入、边界条件与最终结论</span>
+    </footer>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="./assets/app.js"></script>
+  </body>
+</html>
